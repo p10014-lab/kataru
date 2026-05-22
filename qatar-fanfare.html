@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ Qatar Fanfare Board</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+  :root {
+    --maroon: #8B0038;
+    --gold: #C8A951;
+    --gold-light: #F0D080;
+    --dark: #0a0a0f;
+    --card: #14141e;
+    --glow: rgba(200, 169, 81, 0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+
+  /* Background geometric pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        60deg,
+        transparent,
+        transparent 40px,
+        rgba(200,169,81,0.04) 40px,
+        rgba(200,169,81,0.04) 41px
+      ),
+      repeating-linear-gradient(
+        -60deg,
+        transparent,
+        transparent 40px,
+        rgba(200,169,81,0.04) 40px,
+        rgba(200,169,81,0.04) 41px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    width: 100%;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .trophy {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 20px var(--gold));
+    animation: floatTrophy 3s ease-in-out infinite;
+  }
+
+  @keyframes floatTrophy {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 8vw, 64px);
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .subtitle {
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .btn {
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(200,169,81,0.3);
+    border-radius: 16px;
+    padding: 24px 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--glow), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn:hover::before, .btn.playing::before {
+    opacity: 1;
+  }
+
+  .btn:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(200,169,81,0.25);
+  }
+
+  .btn:active, .btn.playing {
+    transform: scale(0.96);
+    border-color: var(--gold-light);
+    box-shadow: 0 0 0 2px var(--gold), 0 8px 32px rgba(200,169,81,0.4);
+  }
+
+  /* Ripple ring on play */
+  .btn.playing::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 18px;
+    border: 2px solid var(--gold);
+    animation: ringPulse 0.6s ease-out forwards;
+  }
+
+  @keyframes ringPulse {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+
+  .btn-icon {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 8px rgba(200,169,81,0.6));
+  }
+
+  .btn-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .btn-desc {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 1px;
+  }
+
+  /* Big center button */
+  .btn-main {
+    grid-column: 1 / -1;
+    padding: 32px;
+    background: linear-gradient(135deg, #1a0a0f, #2a1020);
+    border-color: rgba(200,169,81,0.5);
+  }
+
+  .btn-main .btn-icon { font-size: 56px; }
+  .btn-main .btn-label { font-size: 28px; }
+
+  /* Waveform visualizer */
+  .visualizer {
+    width: 100%;
+    height: 60px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,81,0.1);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 16px;
+  }
+
+  .bar {
+    width: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to top, var(--maroon), var(--gold));
+    height: 4px;
+    transition: height 0.05s ease;
+    flex-shrink: 0;
+  }
+
+  .status {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .status span {
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="trophy">🏆</span>
+    <h1>QATAR FANFARE</h1>
+    <p class="subtitle">FIFA World Cup 2022 · Sound Board</p>
+  </header>
+
+  <div class="grid">
+
+    <button class="btn btn-main" onclick="playSound('fanfare')" id="btn-fanfare">
+      <span class="btn-icon">🎺</span>
+      <span class="btn-label">FANFARE</span>
+      <span class="btn-desc">ドゥルルンルン！メインテーマ</span>
+    </button>
+
+    <button class="btn" onclick="playSound('goal')" id="btn-goal">
+      <span class="btn-icon">⚽</span>
+      <span class="btn-label">GOAL!</span>
+      <span class="btn-desc">得点の瞬間</span>
+    </button>
+
+    <button class="btn" onclick="playSound('drumroll')" id="btn-drumroll">
+      <span class="btn-icon">🥁</span>
+      <span class="btn-label">DRUM ROLL</span>
+      <span class="btn-desc">緊張のドラムロール</span>
+    </button>
+
+    <button class="btn" onclick="playSound('victory')" id="btn-victory">
+      <span class="btn-icon">🌟</span>
+      <span class="btn-label">VICTORY</span>
+      <span class="btn-desc">優勝ファンファーレ</span>
+    </button>
+
+    <button class="btn" onclick="playSound('whistle')" id="btn-whistle">
+      <span class="btn-icon">🏁</span>
+      <span class="btn-label">WHISTLE</span>
+      <span class="btn-desc">試合終了の笛</span>
+    </button>
+
+  </div>
+
+  <div class="visualizer" id="visualizer">
+    <!-- bars filled by JS -->
+  </div>
+  <p class="status" id="status">タップして再生 · <span>READY</span></p>
+</div>
+
+<script>
+let audioCtx = null;
+let analyser = null;
+let animFrame = null;
+const bars = [];
+
+function getCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 64;
+    analyser.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// Build visualizer bars
+const viz = document.getElementById('visualizer');
+const BAR_COUNT = 28;
+for (let i = 0; i < BAR_COUNT; i++) {
+  const b = document.createElement('div');
+  b.className = 'bar';
+  viz.appendChild(b);
+  bars.push(b);
+}
+
+function animateBars() {
+  if (!analyser) return;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  const step = Math.floor(data.length / BAR_COUNT);
+  bars.forEach((b, i) => {
+    const val = data[i * step] || 0;
+    b.style.height = Math.max(4, (val / 255) * 44) + 'px';
+  });
+  animFrame = requestAnimationFrame(animateBars);
+}
+
+function stopAnim() {
+  cancelAnimationFrame(animFrame);
+  bars.forEach(b => b.style.height = '4px');
+}
+
+// ---- Sound synthesis ----
+
+function note(freq, start, dur, type = 'sawtooth', gain = 0.3, ctx, dest) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+  g.gain.setValueAtTime(0, ctx.currentTime + start);
+  g.gain.linearRampToValueAtTime(gain, ctx.currentTime + start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+  osc.connect(g);
+  g.connect(dest);
+  osc.start(ctx.currentTime + start);
+  osc.stop(ctx.currentTime + start + dur + 0.05);
+}
+
+function drum(freq, start, dur, ctx, dest) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+  osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + start + dur * 0.8);
+  g.gain.setValueAtTime(0.5, ctx.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+  osc.connect(g);
+  g.connect(dest);
+  osc.start(ctx.currentTime + start);
+  osc.stop(ctx.currentTime + start + dur + 0.05);
+}
+
+function noise(start, dur, gain, ctx, dest) {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  const g = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.frequency.value = 3000;
+  src.buffer = buf;
+  g.gain.setValueAtTime(gain, ctx.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+  src.connect(filt); filt.connect(g); g.connect(dest);
+  src.start(ctx.currentTime + start);
+  src.stop(ctx.currentTime + start + dur + 0.05);
+}
+
+// ---- Individual sounds ----
+
+function playFanfare(ctx, dest) {
+  // Qatar-style ドゥルルンルン brass fanfare
+  // Rising motif: G4 G4 B4 D5 G5 / rhythm: short-short-short-short-LONG
+  const t = 'sawtooth';
+  const melody = [
+    [392, 0.00, 0.12],
+    [392, 0.13, 0.12],
+    [494, 0.26, 0.12],
+    [587, 0.40, 0.12],
+    [740, 0.54, 0.30],
+    [659, 0.88, 0.14],
+    [587, 1.04, 0.14],
+    [659, 1.20, 0.35],
+    [784, 1.60, 0.55],
+  ];
+  melody.forEach(([f, s, d]) => {
+    note(f, s, d, t, 0.32, ctx, dest);
+    // octave below for richness
+    note(f / 2, s, d, 'square', 0.08, ctx, dest);
+  });
+
+  // Snare accents
+  [0.00, 0.13, 0.26, 0.40, 0.88, 1.04, 1.60].forEach(s => {
+    noise(s, 0.08, 0.12, ctx, dest);
+  });
+
+  // Bass drum
+  [0.00, 0.54, 1.60].forEach(s => drum(80, s, 0.3, ctx, dest));
+}
+
+function playGoal(ctx, dest) {
+  // Ascending triumphant burst
+  const freqs = [523, 659, 784, 1047, 1319];
+  freqs.forEach((f, i) => {
+    note(f, i * 0.08, 0.4 - i * 0.04, 'sawtooth', 0.28, ctx, dest);
+    note(f, i * 0.08, 0.4 - i * 0.04, 'square', 0.06, ctx, dest);
+  });
+  // Crowd roar (noise swell)
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  const g = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass'; filt.frequency.value = 800;
+  g.gain.setValueAtTime(0, ctx.currentTime + 0.3);
+  g.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.7);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+  src.buffer = buf; src.connect(filt); filt.connect(g); g.connect(dest);
+  src.start(ctx.currentTime + 0.3);
+}
+
+function playDrumroll(ctx, dest) {
+  const snareRate = 0.04;
+  for (let i = 0; i < 30; i++) {
+    noise(i * snareRate, 0.06, 0.06 + i * 0.003, ctx, dest);
+    if (i % 4 === 0) drum(70, i * snareRate, 0.15, ctx, dest);
+  }
+  // Final crash
+  noise(30 * snareRate + 0.05, 0.5, 0.3, ctx, dest);
+  note(523, 30 * snareRate + 0.05, 0.5, 'sawtooth', 0.3, ctx, dest);
+}
+
+function playVictory(ctx, dest) {
+  // Full triumphant fanfare
+  const t = 'sawtooth';
+  const seq = [
+    [392, 0.00, 0.10], [523, 0.11, 0.10], [659, 0.22, 0.10], [784, 0.33, 0.22],
+    [784, 0.58, 0.10], [880, 0.69, 0.10], [784, 0.80, 0.10], [698, 0.91, 0.10],
+    [784, 1.03, 0.45],
+    [523, 1.52, 0.10], [659, 1.63, 0.10], [784, 1.74, 0.10], [1047, 1.85, 0.55],
+  ];
+  seq.forEach(([f, s, d]) => {
+    note(f, s, d, t, 0.30, ctx, dest);
+    note(f * 0.5, s, d, 'square', 0.07, ctx, dest);
+  });
+  [0, 0.33, 0.58, 0.91, 1.03, 1.52, 1.85].forEach(s => {
+    noise(s, 0.06, 0.10, ctx, dest);
+    drum(90, s, 0.25, ctx, dest);
+  });
+}
+
+function playWhistle(ctx, dest) {
+  // Referee whistle: sharp sine with vibrato
+  const osc = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(3200, ctx.currentTime);
+  lfo.type = 'sine'; lfo.frequency.value = 18;
+  lfoGain.gain.value = 60;
+  lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+  g.gain.setValueAtTime(0.25, ctx.currentTime);
+  g.gain.setValueAtTime(0.25, ctx.currentTime + 0.6);
+  g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.75);
+
+  // Second tweet
+  const osc2 = ctx.createOscillator();
+  const g2 = ctx.createGain();
+  osc2.type = 'sine'; osc2.frequency.value = 3400;
+  g2.gain.setValueAtTime(0, ctx.currentTime + 0.8);
+  g2.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.85);
+  g2.gain.setValueAtTime(0.28, ctx.currentTime + 1.3);
+  g2.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+
+  osc.connect(g); g.connect(dest);
+  osc2.connect(g2); g2.connect(dest);
+  osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.8);
+  lfo.start(ctx.currentTime); lfo.stop(ctx.currentTime + 0.8);
+  osc2.start(ctx.currentTime + 0.8); osc2.stop(ctx.currentTime + 1.6);
+}
+
+// ---- Duration map ----
+const durations = {
+  fanfare: 2.3,
+  goal: 1.6,
+  drumroll: 1.5,
+  victory: 2.8,
+  whistle: 1.7,
+};
+
+const labels = {
+  fanfare: '🎺 FANFARE',
+  goal: '⚽ GOAL!',
+  drumroll: '🥁 DRUM ROLL',
+  victory: '🌟 VICTORY',
+  whistle: '🏁 WHISTLE',
+};
+
+let currentTimeout = null;
+
+function playSound(name) {
+  const ctx = getCtx();
+  const dest = analyser;
+
+  // Reset buttons
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('playing'));
+  clearTimeout(currentTimeout);
+
+  // Mark active
+  const btn = document.getElementById('btn-' + name);
+  if (btn) btn.classList.add('playing');
+
+  // Status
+  document.getElementById('status').innerHTML =
+    `▶ <span>${labels[name]}</span> 再生中...`;
+
+  // Start animation
+  stopAnim();
+  animateBars();
+
+  // Play
+  if (name === 'fanfare') playFanfare(ctx, dest);
+  else if (name === 'goal') playGoal(ctx, dest);
+  else if (name === 'drumroll') playDrumroll(ctx, dest);
+  else if (name === 'victory') playVictory(ctx, dest);
+  else if (name === 'whistle') playWhistle(ctx, dest);
+
+  currentTimeout = setTimeout(() => {
+    btn && btn.classList.remove('playing');
+    document.getElementById('status').innerHTML = `タップして再生 · <span>READY</span>`;
+    stopAnim();
+  }, durations[name] * 1000);
+}
+</script>
+
+</body>
+</html>
